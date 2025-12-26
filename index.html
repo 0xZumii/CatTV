@@ -44,6 +44,7 @@
             color: #2d2d2d;
             font-size: 1.25rem;
             font-weight: 600;
+            cursor: pointer;
         }
 
         .logo-icon { font-size: 1.5rem; }
@@ -369,56 +370,133 @@
             margin-top: 0.25rem;
         }
 
-        /* Media Items */
-        .media-items {
+        /* File Upload */
+        .file-upload-area {
+            border: 2px dashed #e8e5e0;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            background: #faf8f5;
+            cursor: pointer;
+            transition: all 0.2s ease;
             margin-bottom: 1rem;
         }
 
-        .media-item {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 0.75rem;
-            align-items: flex-start;
+        .file-upload-area:hover {
+            border-color: #2d2d2d;
+            background: #f0ede8;
         }
 
-        .media-item select,
-        .media-item input {
-            flex: 1;
+        .file-upload-area.dragover {
+            border-color: #2d2d2d;
+            background: #e8e5e0;
         }
 
-        .media-item select {
-            flex: 0 0 100px;
+        .file-upload-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
         }
 
-        .remove-media-btn {
-            background: #ff4444;
+        .file-upload-text {
+            font-weight: 600;
+            color: #2d2d2d;
+            margin-bottom: 0.25rem;
+        }
+
+        .file-upload-hint {
+            font-size: 0.875rem;
+            color: #888;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Media Preview */
+        .media-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .media-preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            background: #f0ede8;
+        }
+
+        .media-preview-item img,
+        .media-preview-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-preview-remove {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            background: rgba(255, 68, 68, 0.9);
             color: white;
             border: none;
-            padding: 0.75rem;
-            border-radius: 8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
             cursor: pointer;
             font-size: 1rem;
-            flex: 0 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
         }
 
-        .remove-media-btn:hover {
+        .media-preview-remove:hover {
             background: #cc0000;
         }
 
-        .add-media-btn {
-            background: #f0ede8;
-            color: #2d2d2d;
-            border: none;
-            padding: 0.75rem 1rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.95rem;
-            font-weight: 600;
-            width: 100%;
+        .media-preview-type {
+            position: absolute;
+            bottom: 0.25rem;
+            left: 0.25rem;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
         }
 
-        .add-media-btn:hover {
-            background: #e0ddd8;
+        /* Upload Progress */
+        .upload-progress {
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .upload-progress.active {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e8e5e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: #2d2d2d;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.875rem;
+            color: #666;
+            text-align: center;
         }
 
         /* Submit Button */
@@ -530,24 +608,33 @@
 
                         <div class="form-group">
                             <label class="form-label">Photos & Videos *</label>
-                            <div class="media-items" id="mediaItems">
-                                <div class="media-item">
-                                    <select class="form-select">
-                                        <option value="photo">Photo</option>
-                                        <option value="video">Video</option>
-                                    </select>
-                                    <input 
-                                        type="url" 
-                                        class="form-input" 
-                                        placeholder="https://example.com/image.jpg"
-                                        required
-                                    >
-                                </div>
+                            
+                            <!-- File Upload Area -->
+                            <div class="file-upload-area" id="fileUploadArea">
+                                <div class="file-upload-icon">📸</div>
+                                <div class="file-upload-text">Click to upload or drag & drop</div>
+                                <div class="file-upload-hint">Images and videos from your device</div>
                             </div>
-                            <button type="button" class="add-media-btn" id="addMediaBtn">
-                                + Add Another Photo/Video
-                            </button>
-                            <div class="form-hint">Upload your images to Imgur, ImgBB, or any image host, then paste the URL here</div>
+                            <input 
+                                type="file" 
+                                id="fileInput" 
+                                class="file-input" 
+                                accept="image/*,video/*" 
+                                multiple
+                            >
+
+                            <!-- Media Preview -->
+                            <div class="media-preview" id="mediaPreview"></div>
+
+                            <!-- Upload Progress -->
+                            <div class="upload-progress" id="uploadProgress">
+                                <div class="progress-bar">
+                                    <div class="progress-bar-fill" id="progressBarFill"></div>
+                                </div>
+                                <div class="progress-text" id="progressText">Uploading...</div>
+                            </div>
+
+                            <div class="form-hint">You can upload multiple files at once</div>
                         </div>
 
                         <button type="submit" class="submit-btn" id="submitBtn">
@@ -564,6 +651,7 @@
         // Import Firebase modules
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
         import { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
 
         // ===================================
         // FIREBASE CONFIGURATION
@@ -581,6 +669,10 @@
         // Initialize Firebase
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        // Store uploaded files temporarily
+        let uploadedFiles = [];
 
         // ===================================
         // DATA LAYER
@@ -637,6 +729,89 @@
                     petSpecies: pet.species
                 }))
             );
+        }
+
+        // ===================================
+        // FILE UPLOAD HANDLING
+        // ===================================
+        
+        function isVideo(file) {
+            return file.type.startsWith('video/');
+        }
+
+        function addFilePreview(file, url) {
+            const preview = document.getElementById('mediaPreview');
+            const item = document.createElement('div');
+            item.className = 'media-preview-item';
+            
+            const mediaType = isVideo(file) ? 'video' : 'photo';
+            
+            if (isVideo(file)) {
+                item.innerHTML = `
+                    <video src="${url}"></video>
+                    <span class="media-preview-type">📹 Video</span>
+                    <button type="button" class="media-preview-remove">×</button>
+                `;
+            } else {
+                item.innerHTML = `
+                    <img src="${url}" alt="Preview">
+                    <span class="media-preview-type">📷 Photo</span>
+                    <button type="button" class="media-preview-remove">×</button>
+                `;
+            }
+            
+            // Add remove handler
+            const removeBtn = item.querySelector('.media-preview-remove');
+            removeBtn.addEventListener('click', () => {
+                uploadedFiles = uploadedFiles.filter(f => f.file !== file);
+                item.remove();
+            });
+            
+            preview.appendChild(item);
+            
+            // Store file info
+            uploadedFiles.push({ file, type: mediaType });
+        }
+
+        function handleFiles(files) {
+            for (const file of files) {
+                if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+                    alert('Please upload only images or videos');
+                    continue;
+                }
+                
+                // Create preview
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    addFilePreview(file, e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function uploadFile(file, onProgress) {
+            const timestamp = Date.now();
+            const filename = `${timestamp}_${file.name}`;
+            const storageRef = ref(storage, `pets/${filename}`);
+            
+            const uploadTask = uploadBytesResumable(storageRef, file);
+            
+            return new Promise((resolve, reject) => {
+                uploadTask.on('state_changed',
+                    (snapshot) => {
+                        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                        if (onProgress) onProgress(progress);
+                    },
+                    (error) => {
+                        console.error('Upload error:', error);
+                        reject(error);
+                    },
+                    async () => {
+                        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                        resolve(downloadURL);
+                    }
+                );
+            });
         }
 
         // ===================================
@@ -862,23 +1037,8 @@
             document.body.style.overflow = 'auto';
             document.getElementById('addPetForm').reset();
             document.getElementById('successMessage').classList.remove('active');
-            
-            // Reset media fields to just one
-            const mediaItems = document.getElementById('mediaItems');
-            mediaItems.innerHTML = `
-                <div class="media-item">
-                    <select class="form-select">
-                        <option value="photo">Photo</option>
-                        <option value="video">Video</option>
-                    </select>
-                    <input 
-                        type="url" 
-                        class="form-input" 
-                        placeholder="https://example.com/image.jpg"
-                        required
-                    >
-                </div>
-            `;
+            document.getElementById('mediaPreview').innerHTML = '';
+            uploadedFiles = [];
         };
 
         // Close modal when clicking outside
@@ -888,39 +1048,23 @@
             }
         });
 
-        window.addMediaField = function() {
-            const mediaItems = document.getElementById('mediaItems');
-            const newItem = document.createElement('div');
-            newItem.className = 'media-item';
-            newItem.innerHTML = `
-                <select class="form-select">
-                    <option value="photo">Photo</option>
-                    <option value="video">Video</option>
-                </select>
-                <input 
-                    type="url" 
-                    class="form-input" 
-                    placeholder="https://example.com/image.jpg"
-                    required
-                >
-                <button type="button" class="remove-media-btn">×</button>
-            `;
-            
-            // Add event listener to remove button
-            const removeBtn = newItem.querySelector('.remove-media-btn');
-            removeBtn.addEventListener('click', function() {
-                newItem.remove();
-            });
-            
-            mediaItems.appendChild(newItem);
-        };
-
         window.handleAddPet = async function(event) {
             event.preventDefault();
             
+            if (uploadedFiles.length === 0) {
+                alert('Please upload at least one photo or video');
+                return;
+            }
+            
             const submitBtn = document.getElementById('submitBtn');
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Adding pet... 🐾';
+            submitBtn.textContent = 'Uploading... 🐾';
+            
+            const progressDiv = document.getElementById('uploadProgress');
+            const progressBarFill = document.getElementById('progressBarFill');
+            const progressText = document.getElementById('progressText');
+            
+            progressDiv.classList.add('active');
             
             try {
                 // Gather form data
@@ -928,17 +1072,25 @@
                 const species = document.getElementById('petSpecies').value;
                 const bio = document.getElementById('petBio').value.trim();
                 
-                // Gather media items
-                const mediaItems = document.querySelectorAll('.media-item');
+                // Upload all files
                 const media = [];
+                const totalFiles = uploadedFiles.length;
                 
-                mediaItems.forEach(item => {
-                    const type = item.querySelector('select').value;
-                    const url = item.querySelector('input').value.trim();
-                    if (url) {
-                        media.push({ type, url });
-                    }
-                });
+                for (let i = 0; i < uploadedFiles.length; i++) {
+                    const { file, type } = uploadedFiles[i];
+                    
+                    progressText.textContent = `Uploading file ${i + 1} of ${totalFiles}...`;
+                    
+                    const url = await uploadFile(file, (progress) => {
+                        const overallProgress = ((i / totalFiles) * 100) + (progress / totalFiles);
+                        progressBarFill.style.width = `${overallProgress}%`;
+                    });
+                    
+                    media.push({ type, url });
+                }
+                
+                progressText.textContent = 'Saving pet data...';
+                progressBarFill.style.width = '100%';
                 
                 // Create pet object
                 const petData = {
@@ -953,26 +1105,12 @@
                 
                 // Show success message
                 document.getElementById('successMessage').classList.add('active');
+                progressDiv.classList.remove('active');
                 
                 // Reset form
                 document.getElementById('addPetForm').reset();
-                
-                // Reset media fields
-                const mediaContainer = document.getElementById('mediaItems');
-                mediaContainer.innerHTML = `
-                    <div class="media-item">
-                        <select class="form-select">
-                            <option value="photo">Photo</option>
-                            <option value="video">Video</option>
-                        </select>
-                        <input 
-                            type="url" 
-                            class="form-input" 
-                            placeholder="https://example.com/image.jpg"
-                            required
-                        >
-                    </div>
-                `;
+                document.getElementById('mediaPreview').innerHTML = '';
+                uploadedFiles = [];
                 
                 // Close modal after 2 seconds and refresh feed
                 setTimeout(() => {
@@ -984,9 +1122,11 @@
             } catch (error) {
                 console.error('Error adding pet:', error);
                 alert('Error adding pet: ' + error.message);
+                progressDiv.classList.remove('active');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Add Pet 🐾';
+                progressBarFill.style.width = '0%';
             }
         };
 
@@ -1037,6 +1177,7 @@
         };
 
         window.db = db;
+        window.storage = storage;
         
         // ===================================
         // EVENT LISTENERS SETUP
@@ -1065,11 +1206,33 @@
                 });
             }
             
-            // Add Media Button
-            const addMediaBtn = document.getElementById('addMediaBtn');
-            if (addMediaBtn) {
-                addMediaBtn.addEventListener('click', window.addMediaField);
-            }
+            // File Upload Area
+            const fileUploadArea = document.getElementById('fileUploadArea');
+            const fileInput = document.getElementById('fileInput');
+            
+            fileUploadArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+            
+            // Drag and drop
+            fileUploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                fileUploadArea.classList.add('dragover');
+            });
+            
+            fileUploadArea.addEventListener('dragleave', () => {
+                fileUploadArea.classList.remove('dragover');
+            });
+            
+            fileUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                fileUploadArea.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
             
             // Form Submission
             const addPetForm = document.getElementById('addPetForm');
@@ -1078,7 +1241,7 @@
             }
         });
         
-        console.log('🐱 Cat TV loaded! Click the + button to add pets.');
+        console.log('🐱 Cat TV loaded! Click + to upload pet photos from your device.');
     </script>
 </body>
 </html>
